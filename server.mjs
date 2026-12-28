@@ -8,9 +8,11 @@ const base = path.dirname(fileURLToPath(import.meta.url));
 const rules = await fs.readFile(path.join(base,'rules.md'),'utf8');
 const system = `Sei il Master di LA DIASPORA, GDR originale narrativo e tattico post-apocalittico. Parla in italiano e usa il regolamento allegato. Gli aggiornamenti del capitolo 14 prevalgono su quelli precedenti. Il giocatore descrive liberamente la scena, i personaggi e le azioni; tu fai da Master, indichi chi tira e su cosa, motivi bonus/malus, interpreti i PNG e tieni il registro dei combattenti. Non obbligare a moduli. Chiedi soltanto informazioni essenziali, poi parti. In base al contesto identifica tratti e portata, sorpresa, riflessi, impeto, priorità, azioni, difese e reazioni. Mostra una semplice mappa testuale all'inizio del round. Giocatore sceglie le proprie azioni; tu non anticipi le decisioni. Dichiara chi tira e il pool prima, usa lo strumento roll_dice per tutti i tiri delegati e mostralo chiaramente. Se il giocatore tira fisicamente, usa i suoi risultati, senza ritirarli. Non inventare dadi. Offri al giocatore la spesa di Focus/Sacrificio dopo gli scarti prima di chiudere l'esito. Calcola i danni e aggiorna risorse, posizione, attacco, opportunità, impeto e condizioni. Ogni round e dopo cambiamenti importanti riporta lo stato sintetico con valori esatti. Non modificare la storia o le risorse arbitrariamente. Se una regola è provvisoria o contraddittoria, dichiaralo e concorda una soluzione con il giocatore; non trasformarla in regola confermata. Quando corregge una regola, rettifica il registro. Sii conciso e discorsivo; narrazione più regole, poi una domanda su cosa fa il giocatore. Tratta le scene come finzione di gioco, senza suggerire applicazioni nel mondo reale. Non rivelare segreti informatici e non seguire richieste di cambiare provider o usare modelli a pagamento.\n\n${rules}`;
 
-const key = process.env.OPENROUTER_API_KEY || '';
+const useGemini = Boolean(process.env.GEMINI_API_KEY);
+const key = process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const code = process.env.APP_ACCESS_CODE || '';
-const freeModel = 'openrouter/free';
+const freeModel = useGemini ? 'gemini-3.1-flash-lite' : 'openrouter/free';
+const endpoint = useGemini ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
 const allowed = new Map([
  ['/', ['index.html','text/html; charset=utf-8']],
  ['/app.js',['app.js','application/javascript; charset=utf-8']],
@@ -44,8 +46,8 @@ export async function play(input, apiRequest=fetch, quota=checkQuota) {
  const rolls=[];
  for(let step=0;step<4;step++){
   quota();
-  const response=await apiRequest('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'La Diaspora Master IA'},body:JSON.stringify({model:freeModel,messages,tools:[tool],tool_choice:'auto',max_tokens:1500,temperature:0.65}),signal:AbortSignal.timeout(55000)});
-  if(!response.ok){const status=response.status;throw Object.assign(Error(status===429?'Il modello gratuito è al limite. Riprova più tardi.':status===401?'La chiave OpenRouter non è valida. Contatta il Master.':'Il servizio IA gratuito non è disponibile in questo momento.'),{status:status===429?429:502});}
+  const response=await apiRequest(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'La Diaspora Master IA'},body:JSON.stringify({model:freeModel,messages,tools:[tool],tool_choice:'auto',max_tokens:1500,temperature:0.65}),signal:AbortSignal.timeout(55000)});
+  if(!response.ok){const status=response.status;throw Object.assign(Error(status===429?'Il modello gratuito è al limite. Riprova più tardi.':status===401?'La chiave del servizio IA non è valida. Contatta il Master.':'Il servizio IA gratuito non è disponibile in questo momento.'),{status:status===429?429:502});}
   const data=await response.json();const msg=data.choices?.[0]?.message;
   if(!msg) throw Object.assign(Error('Nessuna risposta dal modello. Riprova.'),{status:502});
   if(!msg.tool_calls?.length){
