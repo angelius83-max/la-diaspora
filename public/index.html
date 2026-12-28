@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#181a18"><title>La Diaspora — Master IA</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="brand"><div class="emblem" aria-hidden="true">✦</div><div><h1>LA DIASPORA</h1><p>Master IA</p></div></div><div class="actions"><button id="export" title="Salva la sessione">Esporta</button><button id="new" title="Inizia una nuova sessione">Nuova sessione</button></div></header>
+<main><section class="conversation" id="conversation" aria-live="polite">
+<div class="welcome" id="welcome"><div class="mark">✦</div><h2>Il mondo ti aspetta.</h2><p>Descrivi la scena e i personaggi. Il Master applicherà il regolamento e guiderà la sessione.</p><div class="suggestions"><button data-prompt="Sono un esploratore bravo con la spada, in una città diroccata. Voglio iniziare una scena di gioco.">Inizia un'avventura</button><button data-prompt="Facciamo un playtest: io controllo un cacciatore e tu gestisci tre vampiri.">Playtest di combattimento</button></div></div>
+</section>
+<div class="composer"><div id="status" role="status">Connessione al Master…</div><div id="login" hidden><label for="access">Codice di accesso</label><div class="login-row"><input type="password" id="access" autocomplete="off" placeholder="Codice del tuo gruppo"><button id="unlock">Accedi</button></div></div><form id="form"><textarea id="input" rows="2" placeholder="Descrivi la scena o la tua prossima azione…" aria-label="Messaggio al Master" required></textarea><button id="send" type="submit" disabled>Invia <span aria-hidden="true">↗</span></button></form><small>La sessione resta in questo browser. L'IA può sbagliare: correggila quando necessario.</small></div>
+</main><script src="/app.js" defer></script></body></html>
